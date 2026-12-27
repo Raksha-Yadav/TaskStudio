@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project Portal ✨ Pro Aesthetic Studio</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --topbar-bg: rgba(255, 255, 255, 0.80);
+            --topbar-border: rgba(255, 255, 255, 0.70);
+            --text-main: #1a1d33;
+            --text-sub: #4e536b;
+            --input-bg: rgba(255, 255, 255, 0.90);
+            --input-border: rgba(255, 255, 255, 0.95);
+            --table-head-bg: rgba(255, 255, 255, 0.45);
+            --row-hover: rgba(255, 255, 255, 0.65);
+            --row-border: rgba(0, 0, 0, 0.06);
+            --modal-bg: rgba(255, 255, 255, 0.96);
+            --card-shadow: 0 10px 28px rgba(20, 25, 55, 0.14);
+            --kanban-col-bg: rgba(255, 255, 255, 0.72);
+            --kanban-card-bg: rgba(255, 255, 255, 0.95);
+        }
+
+        body.dark-mode {
+            --topbar-bg: rgba(18, 21, 38, 0.84);
+            --topbar-border: rgba(255, 255, 255, 0.12);
+            --text-main: #f4f6ff;
+            --text-sub: #b8bfd8;
+            --input-bg: rgba(30, 35, 60, 0.90);
+            --input-border: rgba(255, 255, 255, 0.16);
+            --table-head-bg: rgba(15, 18, 34, 0.45);
+            --row-hover: rgba(255, 255, 255, 0.08);
+            --row-border: rgba(255, 255, 255, 0.08);
+            --modal-bg: rgba(24, 28, 50, 0.96);
+            --card-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+            --kanban-col-bg: rgba(22, 26, 48, 0.78);
+            --kanban-card-bg: rgba(34, 40, 70, 0.92);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', 'Segoe UI', sans-serif; }
+        body {
+            display: flex;
+            height: 100vh;
+            color: var(--text-main);
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            transition: background-image 0.5s ease-in-out, color 0.25s ease;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 275px;
+            background: rgba(19, 22, 40, 0.84);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-right: 1px solid rgba(255, 255, 255, 0.14);
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            padding: 20px 15px;
+        }
+        .brand { font-size: 20px; font-weight: 800; margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+        .brand-logo {
+            background: linear-gradient(135deg, #ff7eb3, #ff758c, #a25ddc, #579bfc);
+            padding: 6px 11px;
+            border-radius: 10px;
+            font-size: 16px;
+            box-shadow: 0 4px 14px rgba(162, 93, 220, 0.5);
+        }
+
+        .section-title { font-size: 11px; text-transform: uppercase; letter-spacing: 1.2px; color: #cbd0e6; margin: 12px 0 8px; display: flex; justify-content: space-between; align-items: center; font-weight: 700; }
+        .btn-ws-new { background: linear-gradient(135deg, #c471ed, #f64f59); color: #fff; border: none; border-radius: 8px; padding: 4px 10px; cursor: pointer; font-size: 12px; font-weight: 700; }
+        .btn-board-new { background: linear-gradient(135deg, #11998e, #38ef7d); color: #0b261a; border: none; border-radius: 8px; padding: 4px 10px; cursor: pointer; font-size: 12px; font-weight: 800; }
+
+        .nav-list { list-style: none; overflow-y: auto; flex: 1; }
+        .nav-item {
+            padding: 9px 12px;
+            border-radius: 10px;
+            cursor: pointer;
+            margin-bottom: 6px;
+            font-size: 14px;
+            transition: all 0.18s ease;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 4px solid transparent;
+            background: rgba(255, 255, 255, 0.08);
+        }
+        .nav-item:hover { background: rgba(255, 255, 255, 0.17); transform: translateX(3px); }
+        .nav-item.active { background: rgba(255, 255, 255, 0.25); font-weight: 700; box-shadow: 0 4px 14px rgba(0,0,0,0.25); }
+        .del-x { background: rgba(255, 107, 129, 0.22); border: none; color: #ff8fa3; cursor: pointer; font-weight: bold; padding: 2px 6px; border-radius: 6px; font-size: 13px; }
+        .del-x:hover { background: #ff4d6d; color: #fff; }
+
+        /* Pomodoro Focus Widget */
+        .focus-box {
+            margin-top: 14px;
+            padding: 14px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, rgba(162, 93, 220, 0.25), rgba(58, 134, 255, 0.25));
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            text-align: center;
+        }
+        .focus-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: #e0c3fc; font-weight: 700; }
+        .focus-time { font-size: 26px; font-weight: 800; margin: 4px 0 8px; font-variant-numeric: tabular-nums; }
+        .focus-btns { display: flex; gap: 6px; justify-content: center; }
+        .btn-focus { border: none; padding: 5px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
+        .btn-focus-start { background: #00f5d4; color: #082924; }
+        .btn-focus-reset { background: rgba(255,255,255,0.18); color: #fff; }
+
+        /* Main Area */
+        .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+        .topbar {
+            background: var(--topbar-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            padding: 14px 24px;
+            border-bottom: 1px solid var(--topbar-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .board-title { font-size: 21px; font-weight: 800; color: var(--text-main); }
+        .board-desc { font-size: 12px; color: var(--text-sub); margin-top: 2px; font-weight: 600; }
+
+        .toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .search-box, .filter-select, .bg-select {
+            padding: 7px 11px;
+            border: 1.5px solid var(--input-border);
+            background: var(--input-bg);
+            color: var(--text-main);
+            border-radius: 10px;
+            font-size: 12.5px;
+            font-weight: 600;
+            outline: none;
+            cursor: pointer;
+        }
+        .search-box { width: 160px; cursor: text; }
+        .btn-pill-top {
+            border: none;
+            padding: 8px 12px;
+            border-radius: 10px;
+            font-size: 12.5px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: transform 0.15s;
+        }
+        .btn-pill-top:hover { transform: translateY(-1px); }
+        .btn-view { background: linear-gradient(135deg, #48cae4, #0096c7); color: #fff; }
+        .btn-mode { background: linear-gradient(135deg, #ff9a9e, #fad0c4); color: #2b1420; }
+        body.dark-mode .btn-mode { background: linear-gradient(135deg, #434343, #1e2238); color: #ffd200; border: 1px solid rgba(255, 210, 0, 0.35); }
+        .btn-add-group { background: linear-gradient(135deg, #667eea, #764ba2); color: #fff; box-shadow: 0 4px 12px rgba(118, 75, 162, 0.35); }
+
+        /* Stats Bar */
+        .stats-bar {
+            background: var(--topbar-bg);
+            backdrop-filter: blur(16px);
+            padding: 10px 24px;
+            border-bottom: 1px solid var(--topbar-border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .stats-badges { display: flex; gap: 10px; flex-wrap: wrap; font-size: 12px; font-weight: 700; }
+        .stat-chip { padding: 4px 10px; border-radius: 20px; background: var(--input-bg); border: 1px solid var(--row-border); }
+        .progress-wrap { flex: 1; min-width: 180px; max-width: 340px; display: flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 800; }
+        .progress-track { flex: 1; height: 10px; background: rgba(120, 125, 155, 0.22); border-radius: 99px; overflow: hidden; }
+        .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #00f5d4, #00bbf9, #9b5de5, #f15bb5); border-radius: 99px; transition: width 0.4s ease; }
+
+        /* Board Content */
+        .board-content { padding: 20px 24px; overflow-y: auto; flex: 1; }
+        .group-card {
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-radius: 14px;
+            border: 1.5px solid rgba(255, 255, 255, 0.55);
+            box-shadow: var(--card-shadow);
+            margin-bottom: 22px;
+            overflow: hidden;
+            border-left: 8px solid #579bfc;
+        }
+        body.dark-mode .group-card { border-color: rgba(255, 255, 255, 0.14); }
+        .group-header { padding: 13px 18px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--row-border); }
+        .group-title { font-size: 16.5px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+
+        table { width: 100%; border-collapse: collapse; }
+        th { text-align: left; font-size: 12px; font-weight: 700; color: var(--text-sub); padding: 9px 14px; border-bottom: 1px solid var(--row-border); background: var(--table-head-bg); }
+        td { padding: 10px 14px; border-bottom: 1px solid var(--row-border); font-size: 14px; vertical-align: middle; color: var(--text-main); }
+        tr:hover td { background: var(--row-hover); }
+
+        .task-title-edit { cursor: pointer; padding: 3px 6px; border-radius: 6px; transition: background 0.15s; }
+        .task-title-edit:hover { background: rgba(155, 93, 229, 0.16); }
+
+        select.pill { border: none; color: #fff; font-weight: 700; padding: 6px 10px; border-radius: 8px; cursor: pointer; font-size: 12px; width: 140px; text-align: center; box-shadow: 0 2px 6px rgba(0,0,0,0.14); }
+        .status-not_started { background: linear-gradient(135deg, #8e9eab, #6e7b8b); }
+        .status-working { background: linear-gradient(135deg, #f7971e, #ffd200); color: #2b1d00; }
+        .status-stuck { background: linear-gradient(135deg, #ff416c, #ff4b2b); }
+        .status-done { background: linear-gradient(135deg, #00b09b, #96c93d); }
+
+        .prio-low { background: linear-gradient(135deg, #4facfe, #00f2fe); color: #05263b; }
+        .prio-medium { background: linear-gradient(135deg, #a18cd1, #fbc2eb); color: #2d1342; }
+        .prio-high { background: linear-gradient(135deg, #fa709a, #fee140); color: #3b0d1b; }
+        .prio-critical { background: linear-gradient(135deg, #232526, #414345); color: #fff; }
+
+        select.assignee-pill { border: 1.5px solid rgba(58, 134, 255, 0.35); background: var(--input-bg); color: var(--text-main); font-weight: 700; padding: 5px 10px; border-radius: 20px; font-size: 12px; cursor: pointer; }
+        .date-input { border: 1.5px solid rgba(255, 166, 0, 0.45); background: var(--input-bg); color: var(--text-main); font-weight: 600; padding: 4px 8px; border-radius: 8px; font-size: 12px; }
+
+        .comment-btn { background: rgba(155, 93, 229, 0.16); color: #8338ec; border: 1px solid rgba(155, 93, 229, 0.35); padding: 5px 11px; border-radius: 14px; font-size: 12px; font-weight: 700; cursor: pointer; }
+        body.dark-mode .comment-btn { color: #d8b4fe; }
+        .comment-btn:hover { background: #8338ec; color: #fff; }
+
+        .btn-del-icon { background: rgba(255, 77, 109, 0.16); border: none; color: #ff4d6d; cursor: pointer; font-size: 14px; padding: 5px 8px; border-radius: 8px; }
+        .btn-del-icon:hover { background: #ff4d6d; color: #fff; }
+        .btn-del-group { background: rgba(255, 77, 109, 0.18); border: none; color: #ff4d6d; cursor: pointer; font-size: 12px; font-weight: 700; padding: 5px 11px; border-radius: 8px; }
+        .btn-del-group:hover { background: #ff4d6d; color: #fff; }
+
+        .add-task-row { display: flex; gap: 8px; padding: 11px 14px; background: var(--table-head-bg); }
+        .add-task-row input { flex: 1; padding: 8px 12px; border: 1.5px solid var(--input-border); background: var(--input-bg); color: var(--text-main); border-radius: 8px; font-size: 13px; outline: none; }
+        .btn-sm { color: white; border: none; padding: 7px 15px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 700; }
+
+        /* Kanban Board View */
+        .kanban-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
+        .kanban-col {
+            background: var(--kanban-col-bg);
+            backdrop-filter: blur(16px);
+            border-radius: 14px;
+            padding: 14px;
+            border-top: 6px solid #8e9eab;
+            box-shadow: var(--card-shadow);
+        }
+        .kanban-col-title { font-size: 15px; font-weight: 800; margin-bottom: 12px; display: flex; justify-content: space-between; }
+        .kanban-card {
+            background: var(--kanban-card-bg);
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+            border-left: 4px solid #764ba2;
+        }
+        .kanban-meta { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; gap: 6px; flex-wrap: wrap; }
+
+        .empty-glass {
+            background: var(--topbar-bg);
+            backdrop-filter: blur(16px);
+            padding: 28px;
+            border-radius: 16px;
+            color: var(--text-main);
+            font-weight: 700;
+            display: inline-block;
+            box-shadow: var(--card-shadow);
+        }
+
+        /* Modal */
+        .modal-bg { display: none; position: fixed; inset: 0; background: rgba(10, 12, 26, 0.55); backdrop-filter: blur(8px); justify-content: center; align-items: center; z-index: 100; }
+        .modal { background: var(--modal-bg); color: var(--text-main); width: 440px; border-radius: 16px; padding: 22px; max-height: 80vh; display: flex; flex-direction: column; box-shadow: 0 14px 36px rgba(0,0,0,0.3); }
+        .modal-header { display: flex; justify-content: space-between; font-weight: 800; margin-bottom: 12px; }
+        .comments-list { flex: 1; overflow-y: auto; margin-bottom: 12px; border-top: 1px solid var(--row-border); padding-top: 10px; }
+        .comment-item { background: rgba(155, 93, 229, 0.14); border-left: 4px solid #9b5de5; padding: 8px 12px; border-radius: 8px; margin-bottom: 8px; font-size: 13px; }
+        .comment-meta { font-size: 11px; color: #9b5de5; margin-bottom: 3px; font-weight: 700; }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="brand">
+            <div style="display:flex; align-items:center; gap:8px;">
+                <span class="brand-logo">✨</span>
+                <span style="font-size:17px;">{{ current_user.username }}</span>
+            </div>
+            <a href="/logout/" style="background:rgba(255,77,109,0.25); color:#ff8fa3; text-decoration:none; font-size:11px; padding:5px 9px; border-radius:8px; font-weight:700;">🚪 Logout</a>
+        </div>
+
+        <div class="section-title">
+            <span>🗂️ Workspaces</span>
+            <button class="btn-ws-new" onclick="createWorkspace()">➕ New</button>
+        </div>
+        <ul class="nav-list" id="workspaceList" style="max-height: 150px;"></ul>
+
+        <div class="section-title">
+            <span>🎯 Boards</span>
+            <button class="btn-board-new" onclick="createBoard()">➕ New</button>
+        </div>
+        <ul class="nav-list" id="boardList"></ul>
+
+        <!-- Aesthetic Focus Timer -->
+        <div class="focus-box">
+            <div class="focus-label">🎧 Study & Code Timer</div>
+            <div class="focus-time" id="timerDisplay">25:00</div>
+            <div class="focus-btns">
+                <button class="btn-focus btn-focus-start" id="timerStartBtn" onclick="toggleTimer()">▶ Start</button>
+                <button class="btn-focus btn-focus-reset" onclick="resetTimer()">↺ Reset</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="main">
+        <div class="topbar">
+            <div>
+                <div class="board-title" id="activeBoardTitle">✨ Select or Create a Board</div>
+                <div class="board-desc" id="activeBoardDesc">🌿 Click any task title to rename • Complete tasks for confetti!</div>
+            </div>
+            <div class="toolbar">
+                <select id="bgSelector" class="bg-select" onchange="changeBackground(this.value)" title="Choose Aesthetic Background">
+                    <option value="cafe">☕ Cozy Cafe</option>
+                    <option value="study">📚 Study Desk & Coffee</option>
+                    <option value="sakura">🌸 Sakura Sky</option>
+                    <option value="mountain">🏔️ Misty Mountains</option>
+                    <option value="ocean">🌊 Pastel Ocean</option>
+                    <option value="night">🌌 Starry Night</option>
+                    <option value="pastel">🎨 Soft Pastel</option>
+                    <option value="custom">🔗 Custom Image URL...</option>
+                </select>
+                <button class="btn-pill-top btn-view" id="viewToggleBtn" onclick="toggleViewMode()">🗂️ Kanban View</button>
+                <button class="btn-pill-top btn-mode" id="modeToggleBtn" onclick="toggleThemeMode()">🌙 Dark</button>
+                <input type="text" id="searchInput" class="search-box" placeholder="🔍 Search tasks..." oninput="renderBoard()">
+                <select id="statusFilter" class="filter-select" onchange="renderBoard()">
+                    <option value="all">🌈 All Statuses</option>
+                    <option value="not_started">⏳ Not Started</option>
+                    <option value="working">🔥 Working on it</option>
+                    <option value="stuck">🚨 Stuck</option>
+                    <option value="done">✅ Done</option>
+                </select>
+                <button class="btn-pill-top btn-add-group" id="newGroupBtn" onclick="createGroup()" style="display:none;">✨ + Add Group</button>
+            </div>
+        </div>
+
+        <!-- Live Stats & Progress Bar -->
+        <div class="stats-bar" id="statsBar" style="display:none;">
+            <div class="stats-badges" id="statsBadges"></div>
+            <div class="progress-wrap">
+                <span>🎯 Progress</span>
+                <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+                <span id="progressPercent">0%</span>
+            </div>
+        </div>
+
+        <div class="board-content" id="boardContent">
+            <div class="empty-glass">🌟 Create a Workspace and a Board from the left sidebar to get started!</div>
+        </div>
+    </div>
+
+    <!-- Comments Modal -->
+    <div class="modal-bg" id="commentModal">
+        <div class="modal">
+            <div class="modal-header">
+                <span id="modalTaskTitle">💬 Task Updates</span>
+                <button onclick="closeComments()" style="border:none;background:none;font-size:20px;color:inherit;cursor:pointer;">&times;</button>
+            </div>
+            <div class="comments-list" id="commentsList"></div>
+            <div style="display:flex; gap:8px;">
+                <input type="text" id="newCommentInput" placeholder="✍️ Write an update..." style="flex:1;padding:8px;border:1.5px solid var(--input-border);background:var(--input-bg);color:var(--text-main);border-radius:8px;">
+                <button class="btn-pill-top btn-add-group" onclick="postComment()">🚀 Post</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let workspaces = [];
+        let users = [];
+        let activeWorkspaceId = null;
+        let activeBoardId = null;
+        let activeTaskForComment = null;
+        let viewMode = 'table';
+
+        let timerSeconds = 25 * 60;
+        let timerInterval = null;
+
+        function updateTimerDisplay() {
+            const m = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+            const s = String(timerSeconds % 60).padStart(2, '0');
+            document.getElementById('timerDisplay').textContent = `${m}:${s}`;
+        }
+
+        function toggleTimer() {
+            const btn = document.getElementById('timerStartBtn');
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+                btn.textContent = '▶ Start';
+            } else {
+                btn.textContent = '⏸ Pause';
+                timerInterval = setInterval(() => {
+                    if (timerSeconds > 0) {
+                        timerSeconds--;
+                        updateTimerDisplay();
+                    } else {
+                        clearInterval(timerInterval);
+                        timerInterval = null;
+                        btn.textContent = '▶ Start';
+                        if (window.confetti) confetti({ particleCount: 90, spread: 70 });
+                        alert('🎉 25-minute Focus Session Complete! Take a 5-minute break.');
+                    }
+                }, 1000);
+            }
+        }
+
+        function resetTimer() {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            timerSeconds = 25 * 60;
+            updateTimerDisplay();
+            document.getElementById('timerStartBtn').textContent = '▶ Start';
+        }
+
+        const bgPresets = {
+            cafe: "url('https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=1920&q=80')",
+            study: "url('https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=1920&q=80')",
+            sakura: "url('https://images.unsplash.com/photo-1522383225653-ed111181a951?auto=format&fit=crop&w=1920&q=80')",
+            mountain: "url('https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1920&q=80')",
+            ocean: "url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1920&q=80')",
+            night: "url('https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1920&q=80')",
+            pastel: "linear-gradient(135deg, #fbc2eb 0%, #a6c1ee 50%, #fdcbf1 100%)"
+        };
+
+        function changeBackground(key) {
+            if (key === 'custom') {
+                const customUrl = prompt('Paste any aesthetic image URL (https://...):');
+                if (customUrl && customUrl.startsWith('http')) {
+                    const formatted = `url('${customUrl}')`;
+                    document.body.style.backgroundImage = formatted;
+                    localStorage.setItem('portal_bg_key', 'custom');
+                    localStorage.setItem('portal_custom_bg', formatted);
+                }
+                return;
+            }
+            const chosen = bgPresets[key] || bgPresets.cafe;
+            document.body.style.backgroundImage = chosen;
+            localStorage.setItem('portal_bg_key', key);
+        }
+
+        function toggleThemeMode() {
+            const isDark = document.body.classList.toggle('dark-mode');
+            localStorage.setItem('portal_dark_mode', isDark ? '1' : '0');
+            document.getElementById('modeToggleBtn').textContent = isDark ? '☀️ Light' : '🌙 Dark';
+            renderBoard();
+        }
+
+        function toggleViewMode() {
+            viewMode = viewMode === 'table' ? 'kanban' : 'table';
+            document.getElementById('viewToggleBtn').textContent = viewMode === 'table' ? '🗂️ Kanban View' : '📋 Table View';
+            renderBoard();
+        }
+
+        const savedBg = localStorage.getItem('portal_bg_key') || 'cafe';
+        document.getElementById('bgSelector').value = savedBg;
+        if (savedBg === 'custom' && localStorage.getItem('portal_custom_bg')) {
+            document.body.style.backgroundImage = localStorage.getItem('portal_custom_bg');
+        } else {
+            changeBackground(savedBg);
+        }
+
+        if (localStorage.getItem('portal_dark_mode') === '1') {
+            document.body.classList.add('dark-mode');
+            document.getElementById('modeToggleBtn').textContent = '☀️ Light';
+        }
+
+        const wsEmojis = ['🪐', '🌸', '☕', '💻', '🎨', '📚', '🦋'];
+        const boardEmojis = ['📋', '🚀', '🌈', '⚡', '💎', '🌻', '🎯'];
+        const tabPalette = ['#ff758f', '#38ef7d', '#ffd200', '#c77dff', '#48cae4', '#ff9e00', '#72efdd'];
+
+        const groupBoxThemes = [
+            { border: '#3a86ff', lightCard: 'linear-gradient(135deg, rgba(224, 240, 255, 0.88), rgba(242, 248, 255, 0.86))', darkCard: 'linear-gradient(135deg, rgba(25, 48, 88, 0.85), rgba(20, 32, 62, 0.85))', headerTint: 'rgba(58, 134, 255, 0.14)' },
+            { border: '#06d6a0', lightCard: 'linear-gradient(135deg, rgba(218, 252, 240, 0.88), rgba(240, 255, 249, 0.86))', darkCard: 'linear-gradient(135deg, rgba(16, 68, 58, 0.85), rgba(18, 44, 42, 0.85))', headerTint: 'rgba(6, 214, 160, 0.15)' },
+            { border: '#9b5de5', lightCard: 'linear-gradient(135deg, rgba(240, 226, 255, 0.88), rgba(250, 242, 255, 0.86))', darkCard: 'linear-gradient(135deg, rgba(58, 30, 92, 0.85), rgba(34, 22, 58, 0.85))', headerTint: 'rgba(155, 93, 229, 0.15)' },
+            { border: '#f15bb5', lightCard: 'linear-gradient(135deg, rgba(255, 226, 243, 0.88), rgba(255, 242, 249, 0.86))', darkCard: 'linear-gradient(135deg, rgba(84, 26, 62, 0.85), rgba(48, 20, 42, 0.85))', headerTint: 'rgba(241, 91, 181, 0.15)' },
+            { border: '#ff9f1c', lightCard: 'linear-gradient(135deg, rgba(255, 241, 214, 0.88), rgba(255, 250, 238, 0.86))', darkCard: 'linear-gradient(135deg, rgba(84, 54, 18, 0.85), rgba(48, 34, 18, 0.85))', headerTint: 'rgba(255, 159, 28, 0.16)' }
+        ];
+
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                for (let cookie of document.cookie.split(';')) {
+                    cookie = cookie.trim();
+                    if (cookie.startsWith(name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+
+        async function apiRequest(url, method = 'GET', body = null) {
+            const options = {
+                method,
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken') }
+            };
+            if (body) options.body = JSON.stringify(body);
+            const res = await fetch(url, options);
+            if (res.status === 204) return null;
+            return res.json();
+        }
+
+        async function loadData() {
+            [workspaces, users] = await Promise.all([
+                apiRequest('/api/workspaces/'),
+                apiRequest('/api/users/')
+            ]);
+            if (workspaces.length > 0 && !activeWorkspaceId) {
+                activeWorkspaceId = workspaces[0].id;
+            }
+            renderSidebar();
+            renderBoard();
+        }
+
+        function renderSidebar() {
+            const wsList = document.getElementById('workspaceList');
+            wsList.innerHTML = '';
+            workspaces.forEach((ws, idx) => {
+                const color = tabPalette[idx % tabPalette.length];
+                const emoji = wsEmojis[idx % wsEmojis.length];
+                const isActive = ws.id === activeWorkspaceId;
+                const li = document.createElement('li');
+                li.className = 'nav-item' + (isActive ? ' active' : '');
+                li.style.borderLeftColor = color;
+                li.innerHTML = `
+                    <span style="flex:1; display:flex; align-items:center; gap:8px;" onclick="selectWorkspace(${ws.id})">
+                        <span>${emoji}</span><span>${ws.name}</span>
+                    </span>
+                    <button class="del-x" onclick="deleteWorkspace(${ws.id}, event)" title="Delete Workspace">&times;</button>
+                `;
+                wsList.appendChild(li);
+            });
+
+            const bList = document.getElementById('boardList');
+            bList.innerHTML = '';
+            const currentWs = workspaces.find(w => w.id === activeWorkspaceId);
+            if (currentWs && currentWs.boards) {
+                if (currentWs.boards.length > 0 && !activeBoardId) {
+                    activeBoardId = currentWs.boards[0].id;
+                }
+                currentWs.boards.forEach((b, idx) => {
+                    const color = tabPalette[(idx + 2) % tabPalette.length];
+                    const emoji = boardEmojis[idx % boardEmojis.length];
+                    const isActive = b.id === activeBoardId;
+                    const li = document.createElement('li');
+                    li.className = 'nav-item' + (isActive ? ' active' : '');
+                    li.style.borderLeftColor = color;
+                    li.innerHTML = `
+                        <span style="flex:1; display:flex; align-items:center; gap:8px;" onclick="selectBoard(${b.id})">
+                            <span>${emoji}</span><span>${b.name}</span>
+                        </span>
+                        <button class="del-x" onclick="deleteBoard(${b.id}, event)" title="Delete Board">&times;</button>
+                    `;
+                    bList.appendChild(li);
+                });
+            }
+        }
+
+        function selectWorkspace(id) { activeWorkspaceId = id; activeBoardId = null; renderSidebar(); renderBoard(); }
+        function selectBoard(id) { activeBoardId = id; renderSidebar(); renderBoard(); }
+
+        async function deleteWorkspace(id, e) {
+            e.stopPropagation();
+            if (!confirm('Delete this workspace and all its boards?')) return;
+            await apiRequest(`/api/workspaces/${id}/`, 'DELETE');
+            if (activeWorkspaceId === id) { activeWorkspaceId = null; activeBoardId = null; }
+            loadData();
+        }
+
+        async function deleteBoard(id, e) {
+            e.stopPropagation();
+            if (!confirm('Delete this board?')) return;
+            await apiRequest(`/api/boards/${id}/`, 'DELETE');
+            if (activeBoardId === id) activeBoardId = null;
+            loadData();
+        }
+
+        function updateStatsBar(board) {
+            const statsBar = document.getElementById('statsBar');
+            let total = 0, done = 0, working = 0, stuck = 0;
+            (board.groups || []).forEach(g => {
+                (g.tasks || []).forEach(t => {
+                    total++;
+                    if (t.status === 'done') done++;
+                    else if (t.status === 'working') working++;
+                    else if (t.status === 'stuck') stuck++;
+                });
+            });
+            statsBar.style.display = 'flex';
+            const pct = total === 0 ? 0 : Math.round((done / total) * 100);
+            document.getElementById('statsBadges').innerHTML = `
+                <span class="stat-chip">📌 Total: ${total}</span>
+                <span class="stat-chip">🔥 Working: ${working}</span>
+                <span class="stat-chip">🚨 Stuck: ${stuck}</span>
+                <span class="stat-chip">✅ Done: ${done}</span>
+            `;
+            document.getElementById('progressFill').style.width = pct + '%';
+            document.getElementById('progressPercent').textContent = pct + '%';
+        }
+
+        function renderBoard() {
+            const currentWs = workspaces.find(w => w.id === activeWorkspaceId);
+            const board = currentWs && currentWs.boards ? currentWs.boards.find(b => b.id === activeBoardId) : null;
+            const container = document.getElementById('boardContent');
+            const newGroupBtn = document.getElementById('newGroupBtn');
+            const statsBar = document.getElementById('statsBar');
+            const isDark = document.body.classList.contains('dark-mode');
+
+            if (!board) {
+                document.getElementById('activeBoardTitle').textContent = '✨ Select or Create a Board';
+                document.getElementById('activeBoardDesc').textContent = '🌿 Use ➕ New on the left sidebar to add a workspace or board';
+                newGroupBtn.style.display = 'none';
+                statsBar.style.display = 'none';
+                container.innerHTML = '<div class="empty-glass">🌸 No board selected yet. Create one from the sidebar!</div>';
+                return;
+            }
+
+            document.getElementById('activeBoardTitle').textContent = '🚀 ' + board.name;
+            document.getElementById('activeBoardDesc').textContent = '✨ Click any task title to edit • Mark ✅ Done for confetti!';
+            newGroupBtn.style.display = 'inline-block';
+            updateStatsBar(board);
+
+            if (!board.groups || board.groups.length === 0) {
+                container.innerHTML = '<div class="empty-glass">✨ Click <b>✨ + Add Group</b> at the top right to create your first colorful group box!</div>';
+                return;
+            }
+
+            const searchTerm = (document.getElementById('searchInput')?.value || '').toLowerCase();
+            const statusFilter = document.getElementById('statusFilter')?.value || 'all';
+
+            if (viewMode === 'kanban') {
+                renderKanban(board, container, searchTerm);
+                return;
+            }
+
+            const groupEmojis = ['📘', '🌿', '🔮', '🎀', '☀️'];
+            container.innerHTML = '';
+            board.groups.forEach((group, gIdx) => {
+                const theme = groupBoxThemes[gIdx % groupBoxThemes.length];
+                const gEmoji = groupEmojis[gIdx % groupEmojis.length];
+                const card = document.createElement('div');
+                card.className = 'group-card';
+                card.style.borderLeftColor = theme.border;
+                card.style.background = isDark ? theme.darkCard : theme.lightCard;
+
+                const filteredTasks = (group.tasks || []).filter(task => {
+                    const matchesText = task.title.toLowerCase().includes(searchTerm);
+                    const matchesStatus = statusFilter === 'all' || task.status === statusFilter;
+                    return matchesText && matchesStatus;
+                });
+
+                let rowsHtml = '';
+                filteredTasks.forEach(task => {
+                    const userOptions = `<option value="">👤 Unassigned</option>` + users.map(u =>
+                        `<option value="${u.id}" ${task.assignee === u.id ? 'selected' : ''}>🧑‍💻 ${u.username}</option>`
+                    ).join('');
+
+                    rowsHtml += `
+                        <tr>
+                            <td>
+                                <span class="task-title-edit" onclick="renameTask(${task.id}, '${task.title.replace(/'/g, "\\'")}')" title="Click to rename">
+                                    <strong>${task.status === 'done' ? '🎉' : '✨'} ${task.title}</strong>
+                                </span>
+                            </td>
+                            <td>
+                                <select class="assignee-pill" onchange="updateTask(${task.id}, {assignee: this.value ? Number(this.value) : null})">
+                                    ${userOptions}
+                                </select>
+                            </td>
+                            <td>
+                                <select class="pill status-${task.status}" onchange="updateTask(${task.id}, {status: this.value})">
+                                    <option value="not_started" ${task.status==='not_started'?'selected':''}>⏳ Not Started</option>
+                                    <option value="working" ${task.status==='working'?'selected':''}>🔥 Working on it</option>
+                                    <option value="stuck" ${task.status==='stuck'?'selected':''}>🚨 Stuck</option>
+                                    <option value="done" ${task.status==='done'?'selected':''}>✅ Done</option>
+                                </select>
+                            </td>
+                            <td>
+                                <select class="pill prio-${task.priority}" onchange="updateTask(${task.id}, {priority: this.value})">
+                                    <option value="low" ${task.priority==='low'?'selected':''}>💧 Low</option>
+                                    <option value="medium" ${task.priority==='medium'?'selected':''}>💜 Medium</option>
+                                    <option value="high" ${task.priority==='high'?'selected':''}>🔥 High</option>
+                                    <option value="critical" ${task.priority==='critical'?'selected':''}>⚡ Critical</option>
+                                </select>
+                            </td>
+                            <td>
+                                <input type="date" class="date-input" value="${task.due_date || ''}" onchange="updateTask(${task.id}, {due_date: this.value || null})">
+                            </td>
+                            <td>
+                                <button class="comment-btn" onclick='openComments(${JSON.stringify(task)})'>💬 ${task.comments ? task.comments.length : 0}</button>
+                            </td>
+                            <td>
+                                <button class="btn-del-icon" onclick="deleteTask(${task.id})" title="Delete Task">🗑️</button>
+                            </td>
+                        </tr>
+                    `;
+                });
+
+                card.innerHTML = `
+                    <div class="group-header" style="background:${theme.headerTint};">
+                        <div class="group-title" style="color:${isDark ? '#fff' : theme.border};">${gEmoji} ${group.title}</div>
+                        <button class="btn-del-group" onclick="deleteGroup(${group.id})">🗑️ Delete Group</button>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width:28%;">📝 Task</th>
+                                <th>👤 Assignee</th>
+                                <th>🚦 Status</th>
+                                <th>⚡ Priority</th>
+                                <th>📅 Due Date</th>
+                                <th>💬 Updates</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>${rowsHtml}</tbody>
+                    </table>
+                    <div class="add-task-row">
+                        <input type="text" id="taskInput-${group.id}" placeholder="✍️ Add a new task to ${group.title}..." onkeypress="if(event.key==='Enter') addTask(${group.id})">
+                        <button class="btn-sm" style="background:${theme.border};" onclick="addTask(${group.id})">➕ Add Task</button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function renderKanban(board, container, searchTerm) {
+            const columns = [
+                { key: 'not_started', label: '⏳ Not Started', color: '#8e9eab' },
+                { key: 'working', label: '🔥 Working on it', color: '#f7971e' },
+                { key: 'stuck', label: '🚨 Stuck', color: '#ff416c' },
+                { key: 'done', label: '✅ Done', color: '#00b09b' }
+            ];
+            const allTasks = [];
+            (board.groups || []).forEach(g => {
+                (g.tasks || []).forEach(t => {
+                    if (t.title.toLowerCase().includes(searchTerm)) {
+                        allTasks.push({ ...t, groupTitle: g.title });
+                    }
+                });
+            });
+
+            const grid = document.createElement('div');
+            grid.className = 'kanban-grid';
+
+            columns.forEach(col => {
+                const colTasks = allTasks.filter(t => t.status === col.key);
+                const colDiv = document.createElement('div');
+                colDiv.className = 'kanban-col';
+                colDiv.style.borderTopColor = col.color;
+
+                const cardsHtml = colTasks.map(task => `
+                    <div class="kanban-card" style="border-left-color:${col.color};">
+                        <div style="font-size:11px;opacity:0.7;font-weight:700;margin-bottom:4px;">🏷️ ${task.groupTitle}</div>
+                        <div style="font-weight:800;font-size:14px;">${task.title}</div>
+                        <div class="kanban-meta">
+                            <select class="pill status-${task.status}" style="width:125px;padding:4px 6px;" onchange="updateTask(${task.id}, {status: this.value})">
+                                <option value="not_started" ${task.status==='not_started'?'selected':''}>⏳ Not Started</option>
+                                <option value="working" ${task.status==='working'?'selected':''}>🔥 Working</option>
+                                <option value="stuck" ${task.status==='stuck'?'selected':''}>🚨 Stuck</option>
+                                <option value="done" ${task.status==='done'?'selected':''}>✅ Done</option>
+                            </select>
+                            <button class="comment-btn" onclick='openComments(${JSON.stringify(task)})'>💬 ${task.comments ? task.comments.length : 0}</button>
+                        </div>
+                    </div>
+                `).join('');
+
+                colDiv.innerHTML = `
+                    <div class="kanban-col-title"><span>${col.label}</span><span>${colTasks.length}</span></div>
+                    ${cardsHtml || '<p style="font-size:12px;opacity:0.65;">No tasks here</p>'}
+                `;
+                grid.appendChild(colDiv);
+            });
+
+            container.innerHTML = '';
+            container.appendChild(grid);
+        }
+
+        async function renameTask(taskId, oldTitle) {
+            const newTitle = prompt('✏️ Rename task:', oldTitle);
+            if (!newTitle || newTitle.trim() === oldTitle) return;
+            await updateTask(taskId, { title: newTitle.trim() });
+        }
+
+        async function createWorkspace() {
+            const name = prompt('🪐 Workspace name:');
+            if (!name) return;
+            const ws = await apiRequest('/api/workspaces/', 'POST', { name, description: '' });
+            activeWorkspaceId = ws.id;
+            activeBoardId = null;
+            loadData();
+        }
+
+        async function createBoard() {
+            if (!activeWorkspaceId) return alert('Create a workspace first!');
+            const name = prompt('🎯 Board name:');
+            if (!name) return;
+            const b = await apiRequest('/api/boards/', 'POST', { workspace: activeWorkspaceId, name, description: '' });
+            activeBoardId = b.id;
+            loadData();
+        }
+
+        async function createGroup() {
+            if (!activeBoardId) return;
+            const title = prompt('🏷️ Group name:');
+            if (!title) return;
+            await apiRequest('/api/groups/', 'POST', { board: activeBoardId, title, color: '#3a86ff' });
+            loadData();
+        }
+
+        async function addTask(groupId) {
+            const input = document.getElementById(`taskInput-${groupId}`);
+            const title = input.value.trim();
+            if (!title) return;
+            await apiRequest('/api/tasks/', 'POST', { group: groupId, title });
+            loadData();
+        }
+
+        async function updateTask(taskId, data) {
+            await apiRequest(`/api/tasks/${taskId}/`, 'PATCH', data);
+            if (data.status === 'done' && window.confetti) {
+                confetti({ particleCount: 75, spread: 65, origin: { y: 0.7 } });
+            }
+            loadData();
+        }
+
+        async function deleteTask(taskId) {
+            await apiRequest(`/api/tasks/${taskId}/`, 'DELETE');
+            loadData();
+        }
+
+        async function deleteGroup(groupId) {
+            if (!confirm('Delete this group and all its tasks?')) return;
+            await apiRequest(`/api/groups/${groupId}/`, 'DELETE');
+            loadData();
+        }
+
+        function openComments(task) {
+            activeTaskForComment = task;
+            document.getElementById('modalTaskTitle').textContent = `💬 Updates: ${task.title}`;
+            const list = document.getElementById('commentsList');
+            list.innerHTML = (task.comments && task.comments.length)
+                ? task.comments.map(c => `<div class="comment-item"><div class="comment-meta">🧑‍💻 ${c.author_name || 'User'}</div>${c.content}</div>`).join('')
+                : '<p style="opacity:0.7;font-size:13px;">💭 No updates yet. Post the first one below!</p>';
+            document.getElementById('commentModal').style.display = 'flex';
+        }
+
+        function closeComments() {
+            document.getElementById('commentModal').style.display = 'none';
+            activeTaskForComment = null;
+        }
+
+        async function postComment() {
+            const input = document.getElementById('newCommentInput');
+            const content = input.value.trim();
+            if (!content || !activeTaskForComment) return;
+            await apiRequest('/api/comments/', 'POST', { task: activeTaskForComment.id, content });
+            input.value = '';
+            closeComments();
+            loadData();
+        }
+
+        loadData();
+    </script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login ✨ Project Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
+        body {
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: url('https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=1920&q=80') center/cover no-repeat;
+        }
+        .glass-box {
+            width: 390px;
+            background: rgba(20, 24, 44, 0.82);
+            backdrop-filter: blur(20px);
+            padding: 32px;
+            border-radius: 20px;
+            border: 1.5px solid rgba(255, 255, 255, 0.18);
+            color: #fff;
+            box-shadow: 0 18px 40px rgba(0,0,0,0.45);
+            text-align: center;
+        }
+        h1 { font-size: 24px; font-weight: 800; margin-bottom: 6px; }
+        p.sub { font-size: 13px; color: #cbd0e6; margin-bottom: 22px; }
+        .error { background: rgba(255, 77, 109, 0.25); border: 1px solid #ff4d6d; color: #ffb3c1; padding: 9px; border-radius: 10px; font-size: 13px; margin-bottom: 14px; }
+        input {
+            width: 100%;
+            padding: 12px 14px;
+            margin-bottom: 12px;
+            border-radius: 10px;
+            border: 1.5px solid rgba(255,255,255,0.2);
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+            font-size: 14px;
+            outline: none;
+        }
+        input::placeholder { color: #b8bfd8; }
+        .btn-row { display: flex; gap: 10px; margin-top: 6px; }
+        button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 800;
+            font-size: 14px;
+            cursor: pointer;
+            transition: transform 0.15s;
+        }
+        button:hover { transform: translateY(-2px); }
+        .btn-login { background: linear-gradient(135deg, #667eea, #764ba2); color: #fff; }
+        .btn-signup { background: linear-gradient(135deg, #00b09b, #96c93d); color: #092418; }
+    </style>
+</head>
+<body>
+    <div class="glass-box">
+        <h1>✨ Project Portal</h1>
+        <p class="sub">Apna personal aesthetic workspace kholne ke liye login ya account banayein</p>
+        {% if error %}
+            <div class="error">⚠️ {{ error }}</div>
+        {% endif %}
+        <form method="POST">
+            {% csrf_token %}
+            <input type="text" name="username" placeholder="👤 Username (e.g. raksha)" required>
+            <input type="password" name="password" placeholder="🔒 Password" required>
+            <div class="btn-row">
+                <button type="submit" name="action" value="login" class="btn-login">🚀 Login</button>
+                <button type="submit" name="action" value="register" class="btn-signup">✨ New Account</button>
+            </div>
+        </form>
+    </div>
+</body>
+</html>
